@@ -1,0 +1,1 @@
+Here I present you a new type of operation actually, antimodulo, that is based on a bit older type of operation modulo. The idea is we set amodb = a antimodulo b = r..the thing is we needed new math to do this,..so, copy-paste the code and save it as .html double click the file and play/experiment with numbers. enjoy!
