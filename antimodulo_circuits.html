@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANTIMODULO CIRCUITS</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #050a14;
+  --panel:   #0b1220;
+  --panel2:  #0f1929;
+  --border:  #1a2840;
+  --violet:  #7c3aed;
+  --violet2: #a855f7;
+  --cyan:    #22d3ee;
+  --green:   #4ade80;
+  --red:     #f87171;
+  --amber:   #fbbf24;
+  --text:    #e2e8f0;
+  --muted:   #64748b;
+  --mono:    'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+}
+
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 30px 40px 26px;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.header-title {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #fff;
+}
+.header-title em { color: var(--violet2); font-style: normal; }
+.header-axiom {
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+}
+.header-axiom strong { color: var(--cyan); }
+
+.page { max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px; }
+
+/* ── CIRCUIT BLOCK ── */
+.circuit-block {
+  margin-bottom: 48px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.circuit-head {
+  background: var(--panel2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.circuit-num {
+  background: var(--violet);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.circuit-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+.circuit-formula {
+  font-size: 11px;
+  color: var(--cyan);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ── BODY SPLIT ── */
+.circuit-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+@media(max-width:700px) { .circuit-body { grid-template-columns: 1fr; } }
+
+.diagram-side {
+  border-right: 1px solid var(--border);
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+@media(max-width:700px) { .diagram-side { border-right: none; border-bottom: 1px solid var(--border); } }
+
+.table-side { padding: 22px 20px; overflow-x: auto; }
+
+/* inputs */
+.input-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.inp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.inp-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--violet2);
+  text-transform: uppercase;
+}
+.inp-num {
+  width: 62px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 6px 8px;
+  text-align: center;
+  outline: none;
+  transition: border-color .2s;
+}
+.inp-num:focus { border-color: var(--violet2); }
+
+/* svg */
+.gate-svg { width: 100%; max-width: 380px; height: auto; }
+
+/* result pill */
+.result-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  width: 100%;
+  max-width: 380px;
+}
+.rpill-label { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; }
+.rpill-val { font-size: 1.4rem; font-weight: 800; color: var(--green); }
+
+/* truth table */
+.tt-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.tt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.tt th {
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tt td {
+  padding: 7px 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(26,40,64,.5);
+}
+.tt tr:last-child td { border-bottom: none; }
+.tt tr:hover td { background: rgba(124,58,237,.07); }
+.tt tr.active-row td { background: rgba(124,58,237,.2) !important; }
+.col-in  { color: var(--muted); }
+.col-mid { color: var(--cyan); font-weight: 600; }
+.col-out { color: var(--green); font-weight: 700; font-size: 13px; }
+
+/* game strip */
+.game-strip {
+  border-top: 1px solid var(--border);
+  background: var(--panel2);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.game-q { font-size: 12px; color: var(--muted); }
+.game-q strong { color: #fff; font-size: 13px; }
+.game-inp {
+  width: 66px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 6px 8px;
+  text-align: center;
+  outline: none;
+  transition: border-color .2s;
+}
+.game-inp:focus { border-color: var(--violet2); }
+.check-btn {
+  background: var(--violet);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 8px 16px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background .2s;
+}
+.check-btn:hover { background: var(--violet2); }
+.game-fb { font-size: 12px; font-weight: 600; min-width: 110px; }
+.game-fb.ok  { color: var(--green); }
+.game-fb.bad { color: var(--red); }
+.game-score { margin-left: auto; font-size: 11px; color: var(--muted); }
+.game-score span { color: var(--amber); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title"><em>Antimodulo</em> Circuits</div>
+  <div class="header-axiom">Axiom &nbsp;·&nbsp; <strong>a antimodulo b = r</strong> &nbsp;where r = a mod b</div>
+</div>
+
+<div class="page">
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 1 — SINGLE ANTIMODULO GATE
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 01</span>
+    <span class="circuit-name">Single Antimodulo Gate</span>
+    <span class="circuit-formula">a antimodulo b → r</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group">
+          <div class="inp-label">a</div>
+          <input class="inp-num" id="c1a" type="number" value="13" min="0" max="99" oninput="updateC(1)">
+        </div>
+        <div class="inp-group">
+          <div class="inp-label">b</div>
+          <input class="inp-num" id="c1b" type="number" value="5" min="1" max="20" oninput="updateC(1)">
+        </div>
+      </div>
+
+      <!-- Gate 04 style: two inputs come in from left, merge into gate, output right -->
+      <svg class="gate-svg" viewBox="0 0 380 160" xmlns="http://www.w3.org/2000/svg">
+        <!-- top wire: a -->
+        <line x1="20" y1="52" x2="120" y2="52" stroke="#334155" stroke-width="2.5"/>
+        <!-- bottom wire: b -->
+        <line x1="20" y1="108" x2="120" y2="108" stroke="#334155" stroke-width="2.5"/>
+        <!-- input labels -->
+        <text x="24" y="42" font-family="JetBrains Mono,monospace" font-size="12" fill="#a855f7" font-weight="700" id="c1la">a = 13</text>
+        <text x="24" y="98" font-family="JetBrains Mono,monospace" font-size="12" fill="#a855f7" font-weight="700" id="c1lb">b = 5</text>
+        <!-- port dots -->
+        <circle cx="120" cy="52"  r="4.5" fill="#7c3aed"/>
+        <circle cx="120" cy="108" r="4.5" fill="#7c3aed"/>
+        <!-- gate body -->
+        <rect x="120" y="32" width="140" height="96" rx="12" fill="#0f1929" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="190" y="72" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="800" text-anchor="middle">ANTIMODULO</text>
+        <text x="190" y="90" font-family="JetBrains Mono,monospace" font-size="9" fill="#64748b" text-anchor="middle">a antimodulo b</text>
+        <text x="190" y="108" font-family="JetBrains Mono,monospace" font-size="9" fill="#64748b" text-anchor="middle">= r</text>
+        <!-- output wire -->
+        <line x1="260" y1="80" x2="360" y2="80" stroke="#4ade80" stroke-width="2.5" id="c1wire"/>
+        <circle cx="260" cy="80" r="4.5" fill="#4ade80"/>
+        <text x="305" y="66" font-family="JetBrains Mono,monospace" font-size="14" fill="#4ade80" font-weight="800" text-anchor="middle" id="c1svg_out">r = 3</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c1pill_label">13 antimodulo 5</span>
+        <span class="rpill-val" id="c1pill_val">3</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b fixed · a = 0 … 14</div>
+      <table class="tt" id="tt1">
+        <thead><tr><th>a</th><th>b</th><th>a antimodulo b</th></tr></thead>
+        <tbody id="tb1"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">Compute: <strong id="gq1">—</strong></div>
+    <input class="game-inp" id="gi1" type="number" placeholder="r">
+    <button class="check-btn" onclick="checkGame(1)">Submit</button>
+    <div class="game-fb" id="gf1"></div>
+    <div class="game-score">Score <span id="gs1">0</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 2 — DOUBLE ANTIMODULO
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 02</span>
+    <span class="circuit-name">Double Antimodulo — Two Gates, One Output</span>
+    <span class="circuit-formula">(a antimodulo b) antimodulo c → r₂</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group"><div class="inp-label">a</div><input class="inp-num" id="c2a" type="number" value="17" min="0" max="99" oninput="updateC(2)"></div>
+        <div class="inp-group"><div class="inp-label">b</div><input class="inp-num" id="c2b" type="number" value="7" min="1" max="20" oninput="updateC(2)"></div>
+        <div class="inp-group"><div class="inp-label">c</div><input class="inp-num" id="c2c" type="number" value="4" min="1" max="20" oninput="updateC(2)"></div>
+      </div>
+
+      <svg class="gate-svg" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+        <!-- Gate 1: a,b → r₁ -->
+        <line x1="10" y1="48" x2="80" y2="48" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="84" x2="80" y2="84" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="38" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c2la">a=17</text>
+        <text x="12" y="96" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c2lb">b=7</text>
+        <circle cx="80" cy="48" r="3.5" fill="#7c3aed"/>
+        <circle cx="80" cy="84" r="3.5" fill="#7c3aed"/>
+        <rect x="80" y="28" width="110" height="76" rx="9" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="135" y="60" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="135" y="75" font-family="JetBrains Mono,monospace" font-size="8" fill="#64748b" text-anchor="middle">gate 1</text>
+        <text x="135" y="90" font-family="JetBrains Mono,monospace" font-size="8" fill="#64748b" text-anchor="middle">a antimodulo b</text>
+
+        <!-- r₁ wire going right then down into gate 2 top -->
+        <line x1="190" y1="66" x2="230" y2="66" stroke="#22d3ee" stroke-width="2"/>
+        <line x1="230" y1="66" x2="230" y2="110" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="190" cy="66" r="3.5" fill="#22d3ee"/>
+        <text x="208" y="58" font-family="JetBrains Mono,monospace" font-size="10" fill="#22d3ee" font-weight="700" text-anchor="middle" id="c2r1">r₁=3</text>
+
+        <!-- c wire feeding gate 2 bottom -->
+        <line x1="10" y1="146" x2="230" y2="146" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="12" y="162" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c2lc">c=4</text>
+        <circle cx="230" cy="110" r="3.5" fill="#7c3aed"/>
+        <circle cx="230" cy="146" r="3.5" fill="#7c3aed"/>
+
+        <!-- Gate 2: r₁,c → r₂ -->
+        <rect x="230" y="90" width="110" height="76" rx="9" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="285" y="122" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="285" y="137" font-family="JetBrains Mono,monospace" font-size="8" fill="#64748b" text-anchor="middle">gate 2</text>
+        <text x="285" y="152" font-family="JetBrains Mono,monospace" font-size="8" fill="#64748b" text-anchor="middle">r₁ antimodulo c</text>
+
+        <!-- output -->
+        <line x1="340" y1="128" x2="395" y2="128" stroke="#4ade80" stroke-width="2.5"/>
+        <circle cx="340" cy="128" r="3.5" fill="#4ade80"/>
+        <text x="370" y="116" font-family="JetBrains Mono,monospace" font-size="13" fill="#4ade80" font-weight="800" text-anchor="middle" id="c2out">r₂=3</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c2pill_label">(17 antimodulo 7) antimodulo 4</span>
+        <span class="rpill-val" id="c2pill_val">3</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b, c fixed · a = 0 … 13</div>
+      <table class="tt" id="tt2">
+        <thead><tr><th>a</th><th>r₁ = a anti b</th><th>r₂ = r₁ anti c</th></tr></thead>
+        <tbody id="tb2"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">Compute: <strong id="gq2">—</strong></div>
+    <input class="game-inp" id="gi2" type="number" placeholder="r₂">
+    <button class="check-btn" onclick="checkGame(2)">Submit</button>
+    <div class="game-fb" id="gf2"></div>
+    <div class="game-score">Score <span id="gs2">0</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 3 — PARALLEL ANTIMODULO SUM
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 03</span>
+    <span class="circuit-name">Parallel Antimodulo Sum — Two Branches, One Adder</span>
+    <span class="circuit-formula">(a antimodulo b) + (c antimodulo d) → s</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group"><div class="inp-label">a</div><input class="inp-num" id="c3a" type="number" value="9"  min="0" max="99" oninput="updateC(3)"></div>
+        <div class="inp-group"><div class="inp-label">b</div><input class="inp-num" id="c3b" type="number" value="4"  min="1" max="20" oninput="updateC(3)"></div>
+        <div class="inp-group"><div class="inp-label">c</div><input class="inp-num" id="c3c" type="number" value="11" min="0" max="99" oninput="updateC(3)"></div>
+        <div class="inp-group"><div class="inp-label">d</div><input class="inp-num" id="c3d" type="number" value="6"  min="1" max="20" oninput="updateC(3)"></div>
+      </div>
+
+      <svg class="gate-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- top branch: a,b → r₁ -->
+        <line x1="10" y1="36" x2="75" y2="36" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="64" x2="75" y2="64" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="27" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c3la">a=9</text>
+        <text x="12" y="76" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c3lb">b=4</text>
+        <circle cx="75" cy="36" r="3" fill="#7c3aed"/>
+        <circle cx="75" cy="64" r="3" fill="#7c3aed"/>
+        <rect x="75" y="18" width="100" height="64" rx="8" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="125" y="46" font-family="JetBrains Mono,monospace" font-size="8" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="125" y="60" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">a antimodulo b</text>
+        <!-- r₁ to adder -->
+        <line x1="175" y1="50" x2="255" y2="85" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="175" cy="50" r="3" fill="#22d3ee"/>
+        <text x="205" y="60" font-family="JetBrains Mono,monospace" font-size="10" fill="#22d3ee" font-weight="700" id="c3r1">r₁=1</text>
+
+        <!-- bottom branch: c,d → r₂ -->
+        <line x1="10" y1="136" x2="75" y2="136" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="164" x2="75" y2="164" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c3lc">c=11</text>
+        <text x="12" y="176" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c3ld">d=6</text>
+        <circle cx="75" cy="136" r="3" fill="#7c3aed"/>
+        <circle cx="75" cy="164" r="3" fill="#7c3aed"/>
+        <rect x="75" y="118" width="100" height="64" rx="8" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="125" y="146" font-family="JetBrains Mono,monospace" font-size="8" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="125" y="160" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">c antimodulo d</text>
+        <!-- r₂ to adder -->
+        <line x1="175" y1="150" x2="255" y2="115" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="175" cy="150" r="3" fill="#22d3ee"/>
+        <text x="205" y="148" font-family="JetBrains Mono,monospace" font-size="10" fill="#22d3ee" font-weight="700" id="c3r2">r₂=5</text>
+
+        <!-- SUM gate -->
+        <rect x="255" y="70" width="80" height="60" rx="8" fill="#0f1929" stroke="#fbbf24" stroke-width="2"/>
+        <text x="295" y="96" font-family="JetBrains Mono,monospace" font-size="9" fill="#fbbf24" font-weight="700" text-anchor="middle">SUM</text>
+        <text x="295" y="112" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">r₁ + r₂</text>
+        <circle cx="255" cy="88" r="3" fill="#fbbf24"/>
+        <circle cx="255" cy="112" r="3" fill="#fbbf24"/>
+        <!-- out -->
+        <line x1="335" y1="100" x2="395" y2="100" stroke="#4ade80" stroke-width="2.5"/>
+        <circle cx="335" cy="100" r="3.5" fill="#4ade80"/>
+        <text x="368" y="88" font-family="JetBrains Mono,monospace" font-size="13" fill="#4ade80" font-weight="800" text-anchor="middle" id="c3out">s=6</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c3pill_label">(9 antimodulo 4) + (11 antimodulo 6)</span>
+        <span class="rpill-val" id="c3pill_val">6</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b=4, d=6 fixed · a and c vary</div>
+      <table class="tt" id="tt3">
+        <thead><tr><th>a</th><th>c</th><th>r₁</th><th>r₂</th><th>Sum</th></tr></thead>
+        <tbody id="tb3"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">Compute: <strong id="gq3">—</strong></div>
+    <input class="game-inp" id="gi3" type="number" placeholder="s">
+    <button class="check-btn" onclick="checkGame(3)">Submit</button>
+    <div class="game-fb" id="gf3"></div>
+    <div class="game-score">Score <span id="gs3">0</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 4 — ANTIMODULO COMPARATOR
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 04</span>
+    <span class="circuit-name">Antimodulo Comparator — Do Two Branches Match?</span>
+    <span class="circuit-formula">(a antimodulo b) = (c antimodulo d) → 1 or 0</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group"><div class="inp-label">a</div><input class="inp-num" id="c4a" type="number" value="8"  min="0" max="99" oninput="updateC(4)"></div>
+        <div class="inp-group"><div class="inp-label">b</div><input class="inp-num" id="c4b" type="number" value="5"  min="1" max="20" oninput="updateC(4)"></div>
+        <div class="inp-group"><div class="inp-label">c</div><input class="inp-num" id="c4c" type="number" value="13" min="0" max="99" oninput="updateC(4)"></div>
+        <div class="inp-group"><div class="inp-label">d</div><input class="inp-num" id="c4d" type="number" value="5"  min="1" max="20" oninput="updateC(4)"></div>
+      </div>
+
+      <svg class="gate-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- top branch -->
+        <line x1="10" y1="36" x2="75" y2="36" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="64" x2="75" y2="64" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="27" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c4la">a=8</text>
+        <text x="12" y="76" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c4lb">b=5</text>
+        <circle cx="75" cy="36" r="3" fill="#7c3aed"/>
+        <circle cx="75" cy="64" r="3" fill="#7c3aed"/>
+        <rect x="75" y="18" width="100" height="64" rx="8" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="125" y="46" font-family="JetBrains Mono,monospace" font-size="8" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="125" y="60" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">a antimodulo b</text>
+        <line x1="175" y1="50" x2="255" y2="85" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="175" cy="50" r="3" fill="#22d3ee"/>
+        <text x="208" y="60" font-family="JetBrains Mono,monospace" font-size="10" fill="#22d3ee" font-weight="700" id="c4r1">r₁=3</text>
+
+        <!-- bottom branch -->
+        <line x1="10" y1="136" x2="75" y2="136" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="164" x2="75" y2="164" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c4lc">c=13</text>
+        <text x="12" y="176" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c4ld">d=5</text>
+        <circle cx="75" cy="136" r="3" fill="#7c3aed"/>
+        <circle cx="75" cy="164" r="3" fill="#7c3aed"/>
+        <rect x="75" y="118" width="100" height="64" rx="8" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="125" y="146" font-family="JetBrains Mono,monospace" font-size="8" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="125" y="160" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">c antimodulo d</text>
+        <line x1="175" y1="150" x2="255" y2="115" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="175" cy="150" r="3" fill="#22d3ee"/>
+        <text x="208" y="148" font-family="JetBrains Mono,monospace" font-size="10" fill="#22d3ee" font-weight="700" id="c4r2">r₂=3</text>
+
+        <!-- EQ gate -->
+        <rect x="255" y="70" width="80" height="60" rx="8" fill="#0f1929" stroke="#fbbf24" stroke-width="2"/>
+        <text x="295" y="96" font-family="JetBrains Mono,monospace" font-size="9" fill="#fbbf24" font-weight="700" text-anchor="middle">EQUAL?</text>
+        <text x="295" y="112" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">r₁ = r₂</text>
+        <circle cx="255" cy="88" r="3" fill="#fbbf24"/>
+        <circle cx="255" cy="112" r="3" fill="#fbbf24"/>
+        <!-- output wire -->
+        <line x1="335" y1="100" x2="395" y2="100" stroke="#4ade80" stroke-width="2.5" id="c4wire"/>
+        <circle cx="335" cy="100" r="3.5" fill="#4ade80"/>
+        <text x="368" y="88" font-family="JetBrains Mono,monospace" font-size="16" font-weight="800" text-anchor="middle" id="c4out">1</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c4pill_label">8 antimodulo 5 = 13 antimodulo 5?</span>
+        <span class="rpill-val" id="c4pill_val">1 — EQUAL ✓</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b = d = 5 · a, c = 0 … 9</div>
+      <table class="tt" id="tt4">
+        <thead><tr><th>a</th><th>c</th><th>r₁</th><th>r₂</th><th>Equal?</th></tr></thead>
+        <tbody id="tb4"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">Equal (1) or Not (0)? <strong id="gq4">—</strong></div>
+    <input class="game-inp" id="gi4" type="number" placeholder="0/1" min="0" max="1">
+    <button class="check-btn" onclick="checkGame(4)">Submit</button>
+    <div class="game-fb" id="gf4"></div>
+    <div class="game-score">Score <span id="gs4">0</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 6 — DIVISIBILITY GATE (NOT-ANTIMODULO)
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 06</span>
+    <span class="circuit-name">Divisibility Gate — NOT(Antimodulo)</span>
+    <span class="circuit-formula">NOT(a antimodulo b) → 1 if b divides a, else 0</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group"><div class="inp-label">a</div><input class="inp-num" id="c6a" type="number" value="12" min="0" max="99" oninput="updateC(6)"></div>
+        <div class="inp-group"><div class="inp-label">b</div><input class="inp-num" id="c6b" type="number" value="4"  min="1" max="20" oninput="updateC(6)"></div>
+      </div>
+
+      <svg class="gate-svg" viewBox="0 0 380 160" xmlns="http://www.w3.org/2000/svg">
+        <line x1="20" y1="52" x2="100" y2="52" stroke="#334155" stroke-width="2.5"/>
+        <line x1="20" y1="108" x2="100" y2="108" stroke="#334155" stroke-width="2.5"/>
+        <text x="24" y="42" font-family="JetBrains Mono,monospace" font-size="12" fill="#a855f7" font-weight="700" id="c6la">a = 12</text>
+        <text x="24" y="98" font-family="JetBrains Mono,monospace" font-size="12" fill="#a855f7" font-weight="700" id="c6lb">b = 4</text>
+        <circle cx="100" cy="52" r="4.5" fill="#7c3aed"/>
+        <circle cx="100" cy="108" r="4.5" fill="#7c3aed"/>
+
+        <rect x="100" y="32" width="100" height="96" rx="12" fill="#0f1929" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="150" y="72" font-family="JetBrains Mono,monospace" font-size="9" fill="#a855f7" font-weight="800" text-anchor="middle">ANTIMODULO</text>
+        <text x="150" y="90" font-family="JetBrains Mono,monospace" font-size="9" fill="#64748b" text-anchor="middle">a antimodulo b</text>
+        <text x="150" y="108" font-family="JetBrains Mono,monospace" font-size="9" fill="#64748b" text-anchor="middle">= r</text>
+
+        <line x1="200" y1="80" x2="240" y2="80" stroke="#22d3ee" stroke-width="2.5"/>
+        <circle cx="200" cy="80" r="4.5" fill="#22d3ee"/>
+        <text x="220" y="68" font-family="JetBrains Mono,monospace" font-size="11" fill="#22d3ee" font-weight="700" text-anchor="middle" id="c6r1">r=0</text>
+
+        <path d="M240,55 L240,105 L290,80 Z" fill="#0f1929" stroke="#fbbf24" stroke-width="2.5"/>
+        <circle cx="297" cy="80" r="6" fill="#0f1929" stroke="#fbbf24" stroke-width="2.5"/>
+        <text x="263" y="100" font-family="JetBrains Mono,monospace" font-size="8" fill="#fbbf24" font-weight="700" text-anchor="middle">NOT</text>
+        <text x="263" y="40" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">r == 0 ?</text>
+
+        <line x1="303" y1="80" x2="360" y2="80" stroke="#4ade80" stroke-width="2.5" id="c6wire"/>
+        <circle cx="303" cy="80" r="3.5" fill="#4ade80"/>
+        <text x="335" y="66" font-family="JetBrains Mono,monospace" font-size="14" font-weight="800" text-anchor="middle" id="c6out">1</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c6pill_label">NOT(12 antimodulo 4)</span>
+        <span class="rpill-val" id="c6pill_val">1 — DIVISIBLE ✓</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b fixed · a = 0 … 14</div>
+      <table class="tt" id="tt6">
+        <thead><tr><th>a</th><th>b</th><th>r</th><th>NOT(r)</th></tr></thead>
+        <tbody id="tb6"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">Divisible (1) or Not (0)? <strong id="gq6">—</strong></div>
+    <input class="game-inp" id="gi6" type="number" placeholder="0/1" min="0" max="1">
+    <button class="check-btn" onclick="checkGame(6)">Submit</button>
+    <div class="game-fb" id="gf6"></div>
+    <div class="game-score">Score <span id="gs6">0</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 7 — DUAL ANTIMODULO AND-GATE
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 07</span>
+    <span class="circuit-name">Dual Divisibility AND-Gate</span>
+    <span class="circuit-formula">NOT(a antimodulo b) AND NOT(a antimodulo c) → 1 or 0</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group"><div class="inp-label">a</div><input class="inp-num" id="c7a" type="number" value="12" min="0" max="99" oninput="updateC(7)"></div>
+        <div class="inp-group"><div class="inp-label">b</div><input class="inp-num" id="c7b" type="number" value="4"  min="1" max="20" oninput="updateC(7)"></div>
+        <div class="inp-group"><div class="inp-label">c</div><input class="inp-num" id="c7c" type="number" value="3"  min="1" max="20" oninput="updateC(7)"></div>
+      </div>
+
+      <svg class="gate-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+        <line x1="10" y1="36" x2="75" y2="36" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="64" x2="75" y2="64" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="27" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c7la">a=12</text>
+        <text x="12" y="76" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c7lb">b=4</text>
+        <circle cx="75" cy="36" r="3" fill="#7c3aed"/>
+        <circle cx="75" cy="64" r="3" fill="#7c3aed"/>
+        <rect x="75" y="18" width="95" height="64" rx="8" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="122" y="46" font-family="JetBrains Mono,monospace" font-size="8" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="122" y="60" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">a antimodulo b</text>
+        <line x1="170" y1="50" x2="220" y2="50" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="170" cy="50" r="3" fill="#22d3ee"/>
+        <text x="195" y="40" font-family="JetBrains Mono,monospace" font-size="9" fill="#22d3ee" font-weight="700" text-anchor="middle" id="c7r1">r₁=0</text>
+        <path d="M220,32 L220,68 L255,50 Z" fill="#0f1929" stroke="#fbbf24" stroke-width="2"/>
+        <circle cx="259" cy="50" r="4" fill="#0f1929" stroke="#fbbf24" stroke-width="2"/>
+        <text x="238" y="63" font-family="JetBrains Mono,monospace" font-size="7" fill="#fbbf24" font-weight="700" text-anchor="middle">NOT</text>
+        <line x1="263" y1="50" x2="295" y2="85" stroke="#4ade80" stroke-width="2"/>
+        <text x="280" y="40" font-family="JetBrains Mono,monospace" font-size="9" fill="#4ade80" font-weight="700" text-anchor="middle" id="c7n1">n₁=1</text>
+
+        <line x1="10" y1="136" x2="75" y2="136" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="164" x2="75" y2="164" stroke="#334155" stroke-width="2"/>
+        <text x="12" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c7la2">a=12</text>
+        <text x="12" y="176" font-family="JetBrains Mono,monospace" font-size="10" fill="#a855f7" font-weight="700" id="c7lc">c=3</text>
+        <circle cx="75" cy="136" r="3" fill="#7c3aed"/>
+        <circle cx="75" cy="164" r="3" fill="#7c3aed"/>
+        <rect x="75" y="118" width="95" height="64" rx="8" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="122" y="146" font-family="JetBrains Mono,monospace" font-size="8" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="122" y="160" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#64748b" text-anchor="middle">a antimodulo c</text>
+        <line x1="170" y1="150" x2="220" y2="150" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="170" cy="150" r="3" fill="#22d3ee"/>
+        <text x="195" y="140" font-family="JetBrains Mono,monospace" font-size="9" fill="#22d3ee" font-weight="700" text-anchor="middle" id="c7r2">r₂=0</text>
+        <path d="M220,132 L220,168 L255,150 Z" fill="#0f1929" stroke="#fbbf24" stroke-width="2"/>
+        <circle cx="259" cy="150" r="4" fill="#0f1929" stroke="#fbbf24" stroke-width="2"/>
+        <text x="238" y="163" font-family="JetBrains Mono,monospace" font-size="7" fill="#fbbf24" font-weight="700" text-anchor="middle">NOT</text>
+        <line x1="263" y1="150" x2="295" y2="115" stroke="#4ade80" stroke-width="2"/>
+        <text x="280" y="160" font-family="JetBrains Mono,monospace" font-size="9" fill="#4ade80" font-weight="700" text-anchor="middle" id="c7n2">n₂=1</text>
+
+        <path d="M295,70 L325,70 A30,30 0 0 1 325,130 L295,130 Z" fill="#0f1929" stroke="#22d3ee" stroke-width="2.5"/>
+        <text x="308" y="104" font-family="JetBrains Mono,monospace" font-size="9" fill="#22d3ee" font-weight="800" text-anchor="middle">AND</text>
+        <circle cx="295" cy="85" r="3" fill="#4ade80"/>
+        <circle cx="295" cy="115" r="3" fill="#4ade80"/>
+
+        <line x1="356" y1="100" x2="395" y2="100" stroke="#4ade80" stroke-width="2.5" id="c7wire"/>
+        <text x="378" y="88" font-family="JetBrains Mono,monospace" font-size="14" font-weight="800" text-anchor="middle" id="c7out">1</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c7pill_label">NOT(12 antimodulo 4) AND NOT(12 antimodulo 3)</span>
+        <span class="rpill-val" id="c7pill_val">1 — BOTH DIVIDE ✓</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b=4, c=3 fixed · a = 0 … 14</div>
+      <table class="tt" id="tt7">
+        <thead><tr><th>a</th><th>r₁</th><th>n₁</th><th>r₂</th><th>n₂</th><th>AND</th></tr></thead>
+        <tbody id="tb7"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">AND result (0/1)? <strong id="gq7">—</strong></div>
+    <input class="game-inp" id="gi7" type="number" placeholder="0/1" min="0" max="1">
+    <button class="check-btn" onclick="checkGame(7)">Submit</button>
+    <div class="game-fb" id="gf7"></div>
+    <div class="game-score">Score <span id="gs7">0</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CIRCUIT 5 — TRIPLE CASCADE
+════════════════════════════════════════ -->
+<div class="circuit-block">
+  <div class="circuit-head">
+    <span class="circuit-num">CIRCUIT 05</span>
+    <span class="circuit-name">Triple Cascade — Three Antimodulo Gates in Series</span>
+    <span class="circuit-formula">((a antimodulo b) antimodulo c) antimodulo d → r₃</span>
+  </div>
+  <div class="circuit-body">
+    <div class="diagram-side">
+      <div class="input-row">
+        <div class="inp-group"><div class="inp-label">a</div><input class="inp-num" id="c5a" type="number" value="47" min="0" max="999" oninput="updateC(5)"></div>
+        <div class="inp-group"><div class="inp-label">b</div><input class="inp-num" id="c5b" type="number" value="9"  min="1" max="20"  oninput="updateC(5)"></div>
+        <div class="inp-group"><div class="inp-label">c</div><input class="inp-num" id="c5c" type="number" value="6"  min="1" max="20"  oninput="updateC(5)"></div>
+        <div class="inp-group"><div class="inp-label">d</div><input class="inp-num" id="c5d" type="number" value="3"  min="1" max="20"  oninput="updateC(5)"></div>
+      </div>
+
+      <!-- G1→r1→G2→r2→G3→r3, c and d injected at G2 and G3 from below -->
+      <svg class="gate-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- inputs a,b into G1 -->
+        <line x1="10" y1="52" x2="55" y2="52" stroke="#334155" stroke-width="2"/>
+        <line x1="10" y1="78" x2="55" y2="78" stroke="#334155" stroke-width="2"/>
+        <text x="11" y="43" font-family="JetBrains Mono,monospace" font-size="9" fill="#a855f7" font-weight="700" id="c5la">a=47</text>
+        <text x="11" y="90" font-family="JetBrains Mono,monospace" font-size="9" fill="#a855f7" font-weight="700" id="c5lb">b=9</text>
+        <circle cx="55" cy="52" r="3" fill="#7c3aed"/>
+        <circle cx="55" cy="78" r="3" fill="#7c3aed"/>
+
+        <!-- G1 -->
+        <rect x="55" y="34" width="90" height="62" rx="7" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="100" y="61" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="100" y="75" font-family="JetBrains Mono,monospace" font-size="7" fill="#64748b" text-anchor="middle">G1</text>
+
+        <!-- r₁ wire -->
+        <line x1="145" y1="65" x2="175" y2="65" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="145" cy="65" r="3" fill="#22d3ee"/>
+        <text x="158" y="55" font-family="JetBrains Mono,monospace" font-size="9" fill="#22d3ee" font-weight="700" text-anchor="middle" id="c5r1">r₁</text>
+
+        <!-- c feeds G2 from bottom -->
+        <line x1="10" y1="138" x2="175" y2="138" stroke="#334155" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="11" y="154" font-family="JetBrains Mono,monospace" font-size="9" fill="#a855f7" font-weight="700" id="c5lc">c=6</text>
+        <circle cx="175" cy="65" r="3" fill="#7c3aed"/>
+        <circle cx="175" cy="138" r="3" fill="#7c3aed"/>
+
+        <!-- G2 -->
+        <rect x="175" y="48" width="90" height="108" rx="7" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="220" y="95" font-family="JetBrains Mono,monospace" font-size="7.5" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="220" y="109" font-family="JetBrains Mono,monospace" font-size="7" fill="#64748b" text-anchor="middle">G2</text>
+
+        <!-- r₂ wire -->
+        <line x1="265" y1="102" x2="295" y2="102" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="265" cy="102" r="3" fill="#22d3ee"/>
+        <text x="278" y="92" font-family="JetBrains Mono,monospace" font-size="9" fill="#22d3ee" font-weight="700" text-anchor="middle" id="c5r2">r₂</text>
+
+        <!-- d feeds G3 from bottom -->
+        <line x1="10" y1="176" x2="295" y2="176" stroke="#334155" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="11" y="192" font-family="JetBrains Mono,monospace" font-size="9" fill="#a855f7" font-weight="700" id="c5ld">d=3</text>
+        <circle cx="295" cy="102" r="3" fill="#7c3aed"/>
+        <circle cx="295" cy="176" r="3" fill="#7c3aed"/>
+
+        <!-- G3 -->
+        <rect x="295" y="84" width="60" height="110" rx="7" fill="#0f1929" stroke="#7c3aed" stroke-width="2"/>
+        <text x="325" y="134" font-family="JetBrains Mono,monospace" font-size="6.5" fill="#a855f7" font-weight="700" text-anchor="middle">ANTIMODULO</text>
+        <text x="325" y="148" font-family="JetBrains Mono,monospace" font-size="6.5" fill="#64748b" text-anchor="middle">G3</text>
+
+        <!-- output r₃ -->
+        <line x1="355" y1="139" x2="395" y2="139" stroke="#4ade80" stroke-width="2.5"/>
+        <circle cx="355" cy="139" r="3.5" fill="#4ade80"/>
+        <text x="377" y="127" font-family="JetBrains Mono,monospace" font-size="12" fill="#4ade80" font-weight="800" text-anchor="middle" id="c5out">r₃=2</text>
+      </svg>
+
+      <div class="result-pill">
+        <span class="rpill-label" id="c5pill_label">((47 antimodulo 9) antimodulo 6) antimodulo 3</span>
+        <span class="rpill-val" id="c5pill_val">2</span>
+      </div>
+    </div>
+
+    <div class="table-side">
+      <div class="tt-label">Truth table — b, c, d fixed · a = 0 … 14</div>
+      <table class="tt" id="tt5">
+        <thead><tr><th>a</th><th>r₁</th><th>r₂</th><th>r₃</th></tr></thead>
+        <tbody id="tb5"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="game-strip">
+    <div class="game-q">Compute: <strong id="gq5">—</strong></div>
+    <input class="game-inp" id="gi5" type="number" placeholder="r₃">
+    <button class="check-btn" onclick="checkGame(5)">Submit</button>
+    <div class="game-fb" id="gf5"></div>
+    <div class="game-score">Score <span id="gs5">0</span></div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+const amod = (a, b) => ((a % b) + b) % b;
+
+/* ── UPDATE FUNCTIONS ── */
+function updateC(n) {
+  const g = (id) => { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; };
+  const gmin = (id, min=1) => Math.max(min, g(id));
+
+  if (n === 1) {
+    const a = g('c1a'), b = gmin('c1b');
+    const r = amod(a, b);
+    document.getElementById('c1la').textContent = `a = ${a}`;
+    document.getElementById('c1lb').textContent = `b = ${b}`;
+    document.getElementById('c1svg_out').textContent = `r = ${r}`;
+    document.getElementById('c1pill_label').textContent = `${a} antimodulo ${b}`;
+    document.getElementById('c1pill_val').textContent = r;
+    buildTT1(b); highlightRow('tb1', a);
+  }
+  else if (n === 2) {
+    const a = g('c2a'), b = gmin('c2b'), c = gmin('c2c');
+    const r1 = amod(a, b), r2 = amod(r1, c);
+    document.getElementById('c2la').textContent = `a=${a}`;
+    document.getElementById('c2lb').textContent = `b=${b}`;
+    document.getElementById('c2lc').textContent = `c=${c}`;
+    document.getElementById('c2r1').textContent = `r₁=${r1}`;
+    document.getElementById('c2out').textContent = `r₂=${r2}`;
+    document.getElementById('c2pill_label').textContent = `(${a} antimodulo ${b}) antimodulo ${c}`;
+    document.getElementById('c2pill_val').textContent = r2;
+    buildTT2(b, c); highlightRow('tb2', a);
+  }
+  else if (n === 3) {
+    const a = g('c3a'), b = gmin('c3b'), c = g('c3c'), d = gmin('c3d');
+    const r1 = amod(a, b), r2 = amod(c, d), s = r1 + r2;
+    document.getElementById('c3la').textContent = `a=${a}`;
+    document.getElementById('c3lb').textContent = `b=${b}`;
+    document.getElementById('c3lc').textContent = `c=${c}`;
+    document.getElementById('c3ld').textContent = `d=${d}`;
+    document.getElementById('c3r1').textContent = `r₁=${r1}`;
+    document.getElementById('c3r2').textContent = `r₂=${r2}`;
+    document.getElementById('c3out').textContent = `s=${s}`;
+    document.getElementById('c3pill_label').textContent = `(${a} antimodulo ${b}) + (${c} antimodulo ${d})`;
+    document.getElementById('c3pill_val').textContent = s;
+    buildTT3(b, d);
+  }
+  else if (n === 4) {
+    const a = g('c4a'), b = gmin('c4b'), c = g('c4c'), d = gmin('c4d');
+    const r1 = amod(a, b), r2 = amod(c, d), eq = r1 === r2 ? 1 : 0;
+    document.getElementById('c4la').textContent = `a=${a}`;
+    document.getElementById('c4lb').textContent = `b=${b}`;
+    document.getElementById('c4lc').textContent = `c=${c}`;
+    document.getElementById('c4ld').textContent = `d=${d}`;
+    document.getElementById('c4r1').textContent = `r₁=${r1}`;
+    document.getElementById('c4r2').textContent = `r₂=${r2}`;
+    const col = eq ? '#4ade80' : '#f87171';
+    document.getElementById('c4out').textContent = eq;
+    document.getElementById('c4out').style.fill = col;
+    document.getElementById('c4wire').style.stroke = col;
+    document.getElementById('c4pill_label').textContent = `${a} antimodulo ${b} vs ${c} antimodulo ${d}`;
+    document.getElementById('c4pill_val').textContent = eq ? '1 — EQUAL ✓' : '0 — DIFFERENT ✗';
+    document.getElementById('c4pill_val').style.color = col;
+    buildTT4(b, d);
+  }
+  else if (n === 5) {
+    const a = g('c5a'), b = gmin('c5b'), c = gmin('c5c'), d = gmin('c5d');
+    const r1 = amod(a, b), r2 = amod(r1, c), r3 = amod(r2, d);
+    document.getElementById('c5la').textContent = `a=${a}`;
+    document.getElementById('c5lb').textContent = `b=${b}`;
+    document.getElementById('c5lc').textContent = `c=${c}`;
+    document.getElementById('c5ld').textContent = `d=${d}`;
+    document.getElementById('c5r1').textContent = `r₁=${r1}`;
+    document.getElementById('c5r2').textContent = `r₂=${r2}`;
+    document.getElementById('c5out').textContent = `r₃=${r3}`;
+    document.getElementById('c5pill_label').textContent = `((${a} antimodulo ${b}) antimodulo ${c}) antimodulo ${d}`;
+    document.getElementById('c5pill_val').textContent = r3;
+    buildTT5(b, c, d); highlightRow('tb5', a);
+  }
+  else if (n === 6) {
+    const a = g('c6a'), b = gmin('c6b');
+    const r = amod(a, b), notr = r === 0 ? 1 : 0;
+    document.getElementById('c6la').textContent = `a = ${a}`;
+    document.getElementById('c6lb').textContent = `b = ${b}`;
+    document.getElementById('c6r1').textContent = `r=${r}`;
+    const col = notr ? '#4ade80' : '#f87171';
+    document.getElementById('c6out').textContent = notr;
+    document.getElementById('c6out').style.fill = col;
+    document.getElementById('c6wire').style.stroke = col;
+    document.getElementById('c6pill_label').textContent = `NOT(${a} antimodulo ${b})`;
+    document.getElementById('c6pill_val').textContent = notr ? '1 — DIVISIBLE ✓' : '0 — NOT DIVISIBLE ✗';
+    document.getElementById('c6pill_val').style.color = col;
+    buildTT6(b); highlightRow('tb6', a);
+  }
+  else if (n === 7) {
+    const a = g('c7a'), b = gmin('c7b'), c = gmin('c7c');
+    const r1 = amod(a, b), r2 = amod(a, c);
+    const n1 = r1 === 0 ? 1 : 0, n2 = r2 === 0 ? 1 : 0;
+    const and = (n1 && n2) ? 1 : 0;
+    document.getElementById('c7la').textContent = `a=${a}`;
+    document.getElementById('c7la2').textContent = `a=${a}`;
+    document.getElementById('c7lb').textContent = `b=${b}`;
+    document.getElementById('c7lc').textContent = `c=${c}`;
+    document.getElementById('c7r1').textContent = `r₁=${r1}`;
+    document.getElementById('c7r2').textContent = `r₂=${r2}`;
+    document.getElementById('c7n1').textContent = `n₁=${n1}`;
+    document.getElementById('c7n2').textContent = `n₂=${n2}`;
+    const col = and ? '#4ade80' : '#f87171';
+    document.getElementById('c7out').textContent = and;
+    document.getElementById('c7out').style.fill = col;
+    document.getElementById('c7wire').style.stroke = col;
+    document.getElementById('c7pill_label').textContent = `NOT(${a} antimodulo ${b}) AND NOT(${a} antimodulo ${c})`;
+    document.getElementById('c7pill_val').textContent = and ? '1 — BOTH DIVIDE ✓' : '0 — NOT BOTH ✗';
+    document.getElementById('c7pill_val').style.color = col;
+    buildTT7(b, c); highlightRow('tb7', a);
+  }
+}
+
+/* ── TRUTH TABLE BUILDERS ── */
+function buildTT1(b) {
+  const tb = document.getElementById('tb1'); tb.innerHTML = '';
+  for (let a = 0; a <= 14; a++) {
+    const r = amod(a, b);
+    const tr = document.createElement('tr');
+    tr.dataset.a = a;
+    tr.innerHTML = `<td class="col-in">${a}</td><td class="col-in">${b}</td><td class="col-out">${r}</td>`;
+    tb.appendChild(tr);
+  }
+}
+function buildTT2(b, c) {
+  const tb = document.getElementById('tb2'); tb.innerHTML = '';
+  for (let a = 0; a <= 13; a++) {
+    const r1 = amod(a, b), r2 = amod(r1, c);
+    const tr = document.createElement('tr');
+    tr.dataset.a = a;
+    tr.innerHTML = `<td class="col-in">${a}</td><td class="col-mid">${r1}</td><td class="col-out">${r2}</td>`;
+    tb.appendChild(tr);
+  }
+}
+function buildTT3(b, d) {
+  const tb = document.getElementById('tb3'); tb.innerHTML = '';
+  const pairs = [[0,0],[1,2],[2,4],[3,6],[4,8],[5,10],[6,1],[7,3],[8,5],[9,7]];
+  for (const [a, c] of pairs) {
+    const r1 = amod(a, b), r2 = amod(c, d), s = r1 + r2;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="col-in">${a}</td><td class="col-in">${c}</td><td class="col-mid">${r1}</td><td class="col-mid">${r2}</td><td class="col-out">${s}</td>`;
+    tb.appendChild(tr);
+  }
+}
+function buildTT4(b, d) {
+  const tb = document.getElementById('tb4'); tb.innerHTML = '';
+  for (let a = 0; a <= 9; a++) {
+    for (let c = 0; c <= 9; c += 3) {
+      const r1 = amod(a, b), r2 = amod(c, d), eq = r1 === r2 ? 1 : 0;
+      const tr = document.createElement('tr');
+      const col = eq ? 'var(--green)' : 'var(--red)';
+      tr.innerHTML = `<td class="col-in">${a}</td><td class="col-in">${c}</td><td class="col-mid">${r1}</td><td class="col-mid">${r2}</td><td class="col-out" style="color:${col}">${eq}</td>`;
+      tb.appendChild(tr);
+    }
+  }
+}
+function buildTT5(b, c, d) {
+  const tb = document.getElementById('tb5'); tb.innerHTML = '';
+  for (let a = 0; a <= 14; a++) {
+    const r1 = amod(a, b), r2 = amod(r1, c), r3 = amod(r2, d);
+    const tr = document.createElement('tr');
+    tr.dataset.a = a;
+    tr.innerHTML = `<td class="col-in">${a}</td><td class="col-mid">${r1}</td><td class="col-mid">${r2}</td><td class="col-out">${r3}</td>`;
+    tb.appendChild(tr);
+  }
+}
+
+function buildTT6(b) {
+  const tb = document.getElementById('tb6'); tb.innerHTML = '';
+  for (let a = 0; a <= 14; a++) {
+    const r = amod(a, b), notr = r === 0 ? 1 : 0;
+    const tr = document.createElement('tr');
+    tr.dataset.a = a;
+    const col = notr ? 'var(--green)' : 'var(--red)';
+    tr.innerHTML = `<td class="col-in">${a}</td><td class="col-in">${b}</td><td class="col-mid">${r}</td><td class="col-out" style="color:${col}">${notr}</td>`;
+    tb.appendChild(tr);
+  }
+}
+function buildTT7(b, c) {
+  const tb = document.getElementById('tb7'); tb.innerHTML = '';
+  for (let a = 0; a <= 14; a++) {
+    const r1 = amod(a, b), r2 = amod(a, c);
+    const n1 = r1 === 0 ? 1 : 0, n2 = r2 === 0 ? 1 : 0;
+    const and = (n1 && n2) ? 1 : 0;
+    const tr = document.createElement('tr');
+    tr.dataset.a = a;
+    const col = and ? 'var(--green)' : 'var(--red)';
+    tr.innerHTML = `<td class="col-in">${a}</td><td class="col-mid">${r1}</td><td class="col-mid">${n1}</td><td class="col-mid">${r2}</td><td class="col-mid">${n2}</td><td class="col-out" style="color:${col}">${and}</td>`;
+    tb.appendChild(tr);
+  }
+}
+
+function highlightRow(tbId, a) {
+  document.querySelectorAll(`#${tbId} tr`).forEach(tr => {
+    tr.classList.toggle('active-row', +tr.dataset.a === a);
+  });
+}
+
+/* ── GAME ── */
+const GS = {};
+for (let i = 1; i <= 7; i++) GS[i] = { score: 0, ans: 0 };
+const ri = (mn, mx) => Math.floor(Math.random() * (mx - mn + 1)) + mn;
+
+function newQ(n) {
+  let label, ans;
+  if (n === 1) {
+    const a = ri(0, 30), b = ri(2, 12);
+    ans = amod(a, b);
+    label = `${a} antimodulo ${b} = ?`;
+  } else if (n === 2) {
+    const a = ri(0, 30), b = ri(2, 8), c = ri(2, 6);
+    ans = amod(amod(a, b), c);
+    label = `(${a} antimodulo ${b}) antimodulo ${c} = ?`;
+  } else if (n === 3) {
+    const a = ri(0, 20), b = ri(2, 8), c = ri(0, 20), d = ri(2, 8);
+    ans = amod(a, b) + amod(c, d);
+    label = `(${a} antimodulo ${b}) + (${c} antimodulo ${d}) = ?`;
+  } else if (n === 4) {
+    const a = ri(0, 20), b = ri(2, 7), c = ri(0, 20), d = ri(2, 7);
+    ans = amod(a, b) === amod(c, d) ? 1 : 0;
+    label = `(${a} antimodulo ${b}) = (${c} antimodulo ${d})? [0 or 1]`;
+  } else if (n === 5) {
+    const a = ri(0, 60), b = ri(3, 9), c = ri(2, 6), d = ri(2, 4);
+    ans = amod(amod(amod(a, b), c), d);
+    label = `((${a} antimodulo ${b}) antimodulo ${c}) antimodulo ${d} = ?`;
+  } else if (n === 6) {
+    const a = ri(0, 30), b = ri(2, 9);
+    ans = amod(a, b) === 0 ? 1 : 0;
+    label = `NOT(${a} antimodulo ${b}) = ? [0 or 1]`;
+  } else {
+    const a = ri(0, 30), b = ri(2, 6), c = ri(2, 5);
+    const n1 = amod(a, b) === 0 ? 1 : 0, n2 = amod(a, c) === 0 ? 1 : 0;
+    ans = (n1 && n2) ? 1 : 0;
+    label = `NOT(${a} antimodulo ${b}) AND NOT(${a} antimodulo ${c}) = ? [0 or 1]`;
+  }
+  GS[n].ans = ans;
+  document.getElementById(`gq${n}`).textContent = label;
+  const inp = document.getElementById(`gi${n}`);
+  inp.value = ''; inp.style.borderColor = '';
+  const fb = document.getElementById(`gf${n}`);
+  fb.textContent = ''; fb.className = 'game-fb';
+}
+
+function checkGame(n) {
+  const inp = document.getElementById(`gi${n}`);
+  const val = parseInt(inp.value);
+  const fb  = document.getElementById(`gf${n}`);
+  if (isNaN(val)) return;
+  if (val === GS[n].ans) {
+    GS[n].score++;
+    fb.textContent = `✓ Correct!`;
+    fb.className = 'game-fb ok';
+    inp.style.borderColor = 'var(--green)';
+  } else {
+    fb.textContent = `✗ Answer: ${GS[n].ans}`;
+    fb.className = 'game-fb bad';
+    inp.style.borderColor = 'var(--red)';
+  }
+  document.getElementById(`gs${n}`).textContent = GS[n].score;
+  setTimeout(() => newQ(n), 1500);
+}
+
+for (let i = 1; i <= 7; i++) {
+  document.getElementById(`gi${i}`).addEventListener('keydown', e => { if (e.key === 'Enter') checkGame(i); });
+}
+
+/* ── INIT ── */
+for (let i = 1; i <= 7; i++) { updateC(i); newQ(i); }
+</script>
+</body>
+</html>
